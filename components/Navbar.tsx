@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
-import UserMenu from "@/components/UserMenu";
+import NavAuth from "@/components/NavAuth";
 import BanglaDate from "@/components/BanglaDate";
 
 type Category = {
@@ -24,15 +22,6 @@ const Marquee = "marquee" as unknown as React.ElementType;
 export default async function Navbar() {
   const categories = await getCategories();
 
-  const reqHeaders = await headers();
-  let session = null;
-  try {
-    session = await auth.api.getSession({
-      headers: reqHeaders,
-    });
-  } catch (err) {
-    console.error("Navbar getSession error:", err);
-  }
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
       {/* Row 1: Logo + Auth */}
@@ -47,24 +36,7 @@ export default async function Navbar() {
           </div>
         </Link>
 
-        {session ? (
-          <UserMenu name={session.user.name ?? ""} email={session.user.email ?? ""} />
-        ) : (
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href="/signin"
-              className="border border-[#0f8a44] text-[#0f8a44] hover:bg-[#eaf5ed] px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors"
-            >
-              সাইন ইন
-            </Link>
-            <Link
-              href="/signup"
-              className="bg-[#0f8a44] hover:bg-[#0b6e35] text-white px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors shadow-sm"
-            >
-              সাইন আপ
-            </Link>
-          </div>
-        )}
+        <NavAuth />
       </div>
 
       {/* Row 2: Categories */}
