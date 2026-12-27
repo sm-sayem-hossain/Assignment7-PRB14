@@ -3,11 +3,32 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { MongoClient } from "mongodb";
 
 
-const client = new MongoClient(process.env.DATABASE_URL!);
+const globalForMongo = globalThis as unknown as {
+  _mongoClient?: MongoClient;
+};
+
+const client =
+  globalForMongo._mongoClient ?? new MongoClient(process.env.DATABASE_URL!);
+
+if (process.env.NODE_ENV !== "production") {
+  globalForMongo._mongoClient = client;
+}
+
 const db = client.db("bazardor");
+
+const trustedOrigins = [
+  process.env.BETTER_AUTH_URL,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined,
+  "http://localhost:3000",
+  "https://assignment7-prb-14.vercel.app",
+].filter((origin): origin is string => Boolean(origin));
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
+  trustedOrigins,
   emailAndPassword: {
     enabled: true,
   },
@@ -15,8 +36,8 @@ export const auth = betterAuth({
     accountLinking: {
       // ভিন্ন email হলেও social account লিংক করবে
       allowDifferentEmails: true,
-      // লিংক হবে যাওয়ার provider (github) + যেখানে ঢুকব সেই provider (credential) — দুটোই trusted হতে হয়
-      trustedProviders: ["github", "credential"],
+      // লিংক হবে যাওয়ার provider (github/google) + যেখানে ঢুকব সেই provider (credential) — সবগুলো trusted হতে হয়
+      trustedProviders: ["github", "google", "credential"],
     },
   },
   socialProviders: {

@@ -39,9 +39,20 @@ export default function SignUpPage() {
     } else {
       toast.success("সাইন আপ সফল! এখন লগ ইন করো");
       router.push("/signin");
+      router.refresh();
     }
 
     setLoading(false);
+  }
+
+  async function handleSocialSignIn(provider: "google" | "github") {
+    const { error } = await authClient.signIn.social({
+      provider,
+      callbackURL: "/",
+    });
+    if (error) {
+      toast.error(error.message ?? "সোশ্যাল সাইন ইন ব্যর্থ হয়েছে");
+    }
   }
 
   return (
@@ -128,12 +139,7 @@ export default function SignUpPage() {
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={() =>
-                authClient.signIn.social({
-                  provider: "google",
-                  callbackURL: "/",
-                })
-              }
+              onClick={() => handleSocialSignIn("google")}
               className="flex items-center justify-center gap-1.5 border border-gray-200 rounded-lg px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -158,12 +164,7 @@ export default function SignUpPage() {
             </button>
             <button
               type="button"
-              onClick={() =>
-                authClient.signIn.social({
-                  provider: "github",
-                  callbackURL: "/",
-                })
-              }
+              onClick={() => handleSocialSignIn("github")}
               className="flex items-center justify-center gap-1.5 border border-gray-200 rounded-lg px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">

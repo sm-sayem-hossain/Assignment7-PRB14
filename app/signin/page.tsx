@@ -13,17 +13,18 @@ export default function SignInPage() {
   const [loading, setLoading] = useState(false);
 
   // Protected route থেকে redirect হয়ে এলে toast দেখাও
-  // আর কোথা থেকে এসেছে সেটা মনে রাখো — login শেষে সেখানেই ফেরত
-  const [returnTo, setReturnTo] = useState("/");
-
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("protected") === "1") {
       toast.error("পণ্যের বিস্তারিত দেখতে প্রথমে সাইন ইন করুন");
     }
-    const from = params.get("from");
-    if (from) setReturnTo(from);
   }, []);
+
+  function getReturnTo(): string {
+    if (typeof window === "undefined") return "/";
+    const from = new URLSearchParams(window.location.search).get("from");
+    return from && from.startsWith("/") && !from.startsWith("//") ? from : "/";
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,10 +39,21 @@ export default function SignInPage() {
       toast.error(error.message ?? "সাইন ইন ব্যর্থ হয়েছে");
     } else {
       toast.success("সাইন ইন সফল! স্বাগতম 🎉");
-      router.push(returnTo);
+      router.push(getReturnTo());
+      router.refresh();
     }
 
     setLoading(false);
+  }
+
+  async function handleSocialSignIn(provider: "google" | "github") {
+    const { error } = await authClient.signIn.social({
+      provider,
+      callbackURL: getReturnTo(),
+    });
+    if (error) {
+      toast.error(error.message ?? "সোশ্যাল সাইন ইন ব্যর্থ হয়েছে");
+    }
   }
 
   return (
@@ -100,12 +112,7 @@ export default function SignInPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={() =>
-                authClient.signIn.social({
-                  provider: "google",
-                  callbackURL: "/",
-                })
-              }
+              onClick={() => handleSocialSignIn("google")}
               className="flex items-center justify-center gap-2 border border-gray-200 rounded-lg px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -130,12 +137,7 @@ export default function SignInPage() {
             </button>
             <button
               type="button"
-              onClick={() =>
-                authClient.signIn.social({
-                  provider: "github",
-                  callbackURL: "/",
-                })
-              }
+              onClick={() => handleSocialSignIn("github")}
               className="flex items-center justify-center gap-2 border border-gray-200 rounded-lg px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
