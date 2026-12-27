@@ -44,7 +44,10 @@ export const auth = betterAuth({
   },
   account: {
     accountLinking: {
+      enabled: true,
       trustedProviders: ["github", "google"],
+      // Email verification বন্ধ থাকায় একই email-এর credential ও social account link করতে দেওয়া হচ্ছে
+      requireLocalEmailVerified: false,
     },
   },
   socialProviders: {
