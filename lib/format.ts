@@ -11,6 +11,17 @@ const unitMap: Record<string, string> = {
   piece: "প্রতি পিস",
 };
 
+const shortUnitMap: Record<string, string> = {
+  kg: "কেজি",
+  litre: "লিটার",
+  dozen: "ডজন",
+  piece: "পিস",
+};
+
 export function unitBn(unit: string): string {
   return unitMap[unit] ?? unit;
+}
+
+export function shortUnitBn(unit: string): string {
+  return shortUnitMap[unit] ?? unit;
 }

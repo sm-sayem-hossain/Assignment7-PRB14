@@ -1,26 +1,41 @@
 import Link from "next/link";
 import NavAuth from "@/components/NavAuth";
 import BanglaDate from "@/components/BanglaDate";
+import CategoryNav, { type NavCategory } from "@/components/CategoryNav";
+import { type Product } from "@/components/ProductCard";
+import { shortUnitBn, toBn } from "@/lib/format";
 
-type Category = {
-  id: string;
-  nameBn: string;
-  icon: string;
-};
+const API = "https://openapi.programming-hero.com/api/bazardor";
 
-async function getCategories() {
-    const res = await fetch("https://openapi.programming-hero.com/api/bazardor/categories", {
-  cache: "force-cache"
-});
-    const categories: Category[] = await res.json();
-    return categories;
+async function getCategories(): Promise<NavCategory[]> {
+  try {
+    const res = await fetch(`${API}/categories`, { cache: "force-cache" });
+    if (!res.ok) return [];
+    return await res.json();
+  } catch {
+    return [];
+  }
+}
+
+async function getTickerProducts(): Promise<Product[]> {
+  try {
+    const res = await fetch(`${API}/products`);
+    if (!res.ok) return [];
+    const products: Product[] = await res.json();
+    return products.slice(0, 10);
+  } catch {
+    return [];
+  }
 }
 
 // <marquee> পুরনো HTML tag — TypeScript-এর JSX টাইপে নেই, তাই alias
 const Marquee = "marquee" as unknown as React.ElementType;
 
 export default async function Navbar() {
-  const categories = await getCategories();
+  const [categories, tickerProducts] = await Promise.all([
+    getCategories(),
+    getTickerProducts(),
+  ]);
 
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
@@ -41,52 +56,42 @@ export default async function Navbar() {
 
       {/* Row 2: Categories */}
       <div className="border-t border-gray-100/80">
-        <nav className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap gap-5 justify-start">
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/category/${cat.id}`}
-              className="text-xs sm:text-sm font-medium text-gray-600 hover:text-emerald-700 transition-colors flex items-center gap-1.5"
-            >
-              <span>{cat.icon}</span>
-              <span>{cat.nameBn}</span>
-            </Link>
-          ))}
-        </nav>
+        <CategoryNav categories={categories} />
       </div>
 
       {/* Row 3: Price Ticker */}
-      <div className="bg-gray-50 border-y border-gray-200 text-gray-700 text-xs py-2 overflow-hidden">
-        <Marquee className="flex items-center">
-          <span className="inline-flex items-center gap-1.5 px-3">
-            🍚 স্বর্ণমাছি চাল ৫৪ টাকা/কেজি <span className="text-red-500 font-bold">▲ ২.১%</span>
-          </span>
-          <span className="text-gray-300">|</span>
-          <span className="inline-flex items-center gap-1.5 px-3">
-            🍚 মিনিকেট চাল ৯৯ টাকা/কেজি <span className="text-emerald-600 font-bold">▼ ২.৯%</span>
-          </span>
-          <span className="text-gray-300">|</span>
-          <span className="inline-flex items-center gap-1.5 px-3">
-            🧅 দেশি পেঁয়াজ ৪৫ টাকা/কেজি <span className="text-red-500 font-bold">▲ ১.৫%</span>
-          </span>
-          <span className="text-gray-300">|</span>
-          <span className="inline-flex items-center gap-1.5 px-3">
-            🥔 গোল আলু ৫৫ টাকা/কেজি <span className="text-emerald-600 font-bold">▼ ৩.১%</span>
-          </span>
-          <span className="text-gray-300">|</span>
-          <span className="inline-flex items-center gap-1.5 px-3">
-            🫚 সয়াবিন তেল ১৮০ টাকা/লিটার <span className="text-red-500 font-bold">▲ ০.৮%</span>
-          </span>
-          <span className="text-gray-300">|</span>
-          <span className="inline-flex items-center gap-1.5 px-3">
-            🐟 ইলিশ মাছ ১২০০ টাকা/কেজি <span className="text-emerald-600 font-bold">▼ ৩.২%</span>
-          </span>
-          <span className="text-gray-300">|</span>
-          <span className="inline-flex items-center gap-1.5 px-3">
-            🍗 ব্রয়লার মুরগি ১৭৫ টাকা/কেজি <span className="text-red-500 font-bold">▲ ১.২%</span>
-          </span>
-        </Marquee>
-      </div>
+      {tickerProducts.length > 0 && (
+        <div className="bg-gray-50 border-y border-gray-200 text-gray-700 text-xs py-2 overflow-hidden">
+          <Marquee className="flex items-center">
+            {tickerProducts.map((p, i) => {
+              const isFlat = p.change.dir === "flat";
+              const isUp = p.change.dir === "up";
+              return (
+                <span key={p.id} className="inline-flex items-center">
+                  <span className="inline-flex items-center gap-1.5 px-3">
+                    {p.image} {p.nameBn} {toBn(p.today)} টাকা/{shortUnitBn(p.unit)}{" "}
+                    <span
+                      className={`font-bold ${
+                        isFlat
+                          ? "text-gray-500"
+                          : isUp
+                            ? "text-red-500"
+                            : "text-emerald-600"
+                      }`}
+                    >
+                      {isFlat ? "—" : isUp ? "▲" : "▼"}{" "}
+                      {toBn(Math.abs(p.change.pct).toFixed(1))}%
+                    </span>
+                  </span>
+                  {i < tickerProducts.length - 1 && (
+                    <span className="text-gray-300">|</span>
+                  )}
+                </span>
+              );
+            })}
+          </Marquee>
+        </div>
+      )}
     </header>
   );
 }
