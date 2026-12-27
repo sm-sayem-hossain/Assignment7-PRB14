@@ -11,7 +11,7 @@ export default async function ProfilePage() {
 
   // login না থাকলে signin-এ পাঠাও — protected route!
   if (!session) {
-    redirect("/signin");
+    redirect("/signin?protected=1&from=/profile");
   }
 
   const user = session.user;

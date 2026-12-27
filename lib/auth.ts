@@ -44,10 +44,7 @@ export const auth = betterAuth({
   },
   account: {
     accountLinking: {
-      // ভিন্ন email হলেও social account লিংক করবে
-      allowDifferentEmails: true,
-      // লিংক হবে যাওয়ার provider (github/google) + যেখানে ঢুকব সেই provider (credential) — সবগুলো trusted হতে হয়
-      trustedProviders: ["github", "google", "credential"],
+      trustedProviders: ["github", "google"],
     },
   },
   socialProviders: {
