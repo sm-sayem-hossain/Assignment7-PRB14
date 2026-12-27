@@ -24,9 +24,14 @@ const Marquee = "marquee" as unknown as React.ElementType;
 export default async function Navbar() {
   const categories = await getCategories();
 
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  let session = null;
+  try {
+    session = await auth.api.getSession({
+      headers: await headers(),
+    });
+  } catch (err) {
+    console.error("Navbar getSession error:", err);
+  }
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
       {/* Row 1: Logo + Auth */}

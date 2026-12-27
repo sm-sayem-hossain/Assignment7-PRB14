@@ -8,11 +8,18 @@ const globalForMongo = globalThis as unknown as {
 };
 
 const client =
-  globalForMongo._mongoClient ?? new MongoClient(process.env.DATABASE_URL!);
+  globalForMongo._mongoClient ??
+  new MongoClient(process.env.DATABASE_URL!, {
+    maxPoolSize: 5,
+    minPoolSize: 0,
+    serverSelectionTimeoutMS: 5000,
+    connectTimeoutMS: 5000,
+    socketTimeoutMS: 15000,
+    retryReads: true,
+    retryWrites: true,
+  });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForMongo._mongoClient = client;
-}
+globalForMongo._mongoClient = client;
 
 const db = client.db("bazardor");
 
@@ -27,7 +34,10 @@ const trustedOrigins = [
 ].filter((origin): origin is string => Boolean(origin));
 
 export const auth = betterAuth({
-  database: mongodbAdapter(db),
+  database: mongodbAdapter(db, {
+    client,
+    transaction: false,
+  }),
   trustedOrigins,
   emailAndPassword: {
     enabled: true,
