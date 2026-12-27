@@ -24,10 +24,11 @@ const Marquee = "marquee" as unknown as React.ElementType;
 export default async function Navbar() {
   const categories = await getCategories();
 
+  const reqHeaders = await headers();
   let session = null;
   try {
     session = await auth.api.getSession({
-      headers: await headers(),
+      headers: reqHeaders,
     });
   } catch (err) {
     console.error("Navbar getSession error:", err);
