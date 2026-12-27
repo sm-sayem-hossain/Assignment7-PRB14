@@ -13,6 +13,9 @@ export default async function CategoryPage({
   const { slug } = await params;
 
   const res = await fetch(`${API}/products`);
+  if (!res.ok) {
+    throw new Error("পণ্যের তথ্য লোড করা যায়নি");
+  }
   const products: Product[] = await res.json();
   const categoryProducts = products.filter((p) => p.category === slug);
 

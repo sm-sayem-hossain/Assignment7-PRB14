@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { type Product } from "@/components/ProductCard";
 import { auth } from "@/lib/auth";
-import { toBn, unitBn } from "@/lib/format";
+import { shortUnitBn, toBn, unitBn } from "@/lib/format";
 
 const API = "https://openapi.programming-hero.com/api/bazardor";
 
@@ -31,6 +31,9 @@ export default async function ProductDetailsPage({
   // NOTE: single-product endpoint শুধু id দিয়ে কাজ করে,
   // slug দিয়ে নয় — তাই সব product এনে slug মিলিয়ে খুঁজি
   const res = await fetch(`${API}/products`);
+  if (!res.ok) {
+    throw new Error("পণ্যের তথ্য লোড করা যায়নি");
+  }
   const products: Product[] = await res.json();
   const product = products.find((p) => p.slug === slug);
 
@@ -101,7 +104,7 @@ export default async function ProductDetailsPage({
           <p className="text-3xl font-extrabold text-gray-900">
             {toBn(product.today)}
           </p>
-          <p className="text-xs text-gray-500">টাকা / কেজি</p>
+          <p className="text-xs text-gray-500">টাকা / {shortUnitBn(product.unit)}</p>
           <p
             className={`text-sm font-bold ${
               product.change.dir === "flat"

@@ -5,6 +5,9 @@ const API = "https://openapi.programming-hero.com/api/bazardor";
 
 export default async function Home() {
   const res = await fetch(`${API}/products`);
+  if (!res.ok) {
+    throw new Error("পণ্যের তথ্য লোড করা যায়নি");
+  }
   const products: Product[] = await res.json();
 
   const risers = products
