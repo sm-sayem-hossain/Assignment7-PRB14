@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Toaster } from "react-hot-toast";
+import SocialNewUserToast from "@/components/SocialNewUserToast";
 
 export const metadata: Metadata = {
   title: "বাজার দর",
@@ -24,6 +25,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <Footer />
         <Toaster position="top-center" />
+        <SocialNewUserToast />
       </body>
     </html>
   );

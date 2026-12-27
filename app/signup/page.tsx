@@ -52,6 +52,7 @@ export default function SignUpPage() {
     const { error } = await authClient.signIn.social({
       provider,
       callbackURL: "/",
+      newUserCallbackURL: `/?newUser=${provider}`,
     });
     if (error) {
       toast.error(error.message ?? "সোশ্যাল সাইন ইন ব্যর্থ হয়েছে");

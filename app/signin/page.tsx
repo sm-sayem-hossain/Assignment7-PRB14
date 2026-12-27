@@ -57,9 +57,15 @@ export default function SignInPage() {
 
   async function handleSocialSignIn(provider: "google" | "github") {
     setSocialLoading(provider);
+    const returnTo = getReturnTo();
+    const url = new URL(returnTo, window.location.origin);
+    url.searchParams.set("newUser", provider);
+    const newUserCallbackURL = `${url.pathname}${url.search}`;
+
     const { error } = await authClient.signIn.social({
       provider,
-      callbackURL: getReturnTo(),
+      callbackURL: returnTo,
+      newUserCallbackURL,
     });
     if (error) {
       toast.error(error.message ?? "সোশ্যাল সাইন ইন ব্যর্থ হয়েছে");
